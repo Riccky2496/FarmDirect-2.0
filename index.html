@@ -1,37 +1,42 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#173b2d">
-  <meta name="description" content="FarmDirect 2.0 - Smart agriculture, market intelligence and farmer services.">
-  <title>FarmDirect 2.0 | Smart Agriculture Platform</title>
+  <meta name="description" content="FarmDirect 2.0 — A multilingual, voice-first digital agriculture service prototype for farmers.">
+  <meta name="author" content="FarmDirect 2.0 Team">
+  <title>FarmDirect 2.0 | Digital Agriculture Platform</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
 
+<body>
 <div class="layout">
 
+  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#overview">
+    <a class="brand" href="#overview" aria-label="FarmDirect home">
       <span class="brand-icon">F</span>
-      <span><b>FarmDirect</b><small>AGRI INTELLIGENCE</small></span>
+      <span>
+        <b>FarmDirect</b>
+        <small>AGRI INTELLIGENCE</small>
+      </span>
     </a>
 
-    <div class="side-caption">WORKSPACE</div>
+    <div class="side-caption">FARMER SERVICES</div>
 
-    <nav id="mainNav">
+    <nav id="mainNav" aria-label="Main navigation">
       <a class="nav active" href="#overview">⌂ Overview</a>
       <a class="nav" href="#market">▥ Mandi Intelligence</a>
       <a class="nav" href="#weather">☼ Weather Intelligence</a>
       <a class="nav" href="#trade">⇄ FarmTrade Marketplace</a>
-      <a class="nav" href="#doctor">✳ AI Crop Doctor</a>
+      <a class="nav" href="#doctor">✳ Crop Doctor</a>
       <a class="nav" href="#schemes">▤ Government Schemes</a>
       <a class="nav" href="#procurement">▣ Slot Booking & Queue</a>
       <a class="nav" href="#tracking">⌁ Payment Tracking</a>
@@ -43,34 +48,49 @@
     <div class="sidebar-bottom">
       <div class="support-card">
         <b>Farmer Support</b>
-        <p>Access agriculture services and market resources.</p>
-        <a href="https://enam.gov.in/" target="_blank" rel="noopener">Explore e-NAM ↗</a>
+        <p>Explore agriculture services and verified public resources.</p>
+        <a href="https://enam.gov.in/" target="_blank" rel="noopener noreferrer">Explore e-NAM ↗</a>
       </div>
+
       <div class="user-mini">
         <span class="avatar">FD</span>
-        <span><b>FarmDirect</b><small>Smart Agriculture</small></span>
+        <span>
+          <b>FarmDirect</b>
+          <small>Digital Agriculture</small>
+        </span>
       </div>
     </div>
   </aside>
 
+  <!-- MAIN CONTENT -->
   <main class="main">
 
+    <!-- TOP BAR -->
     <header class="topbar">
       <div class="top-left">
-        <button class="icon-btn mobile-only" id="menuBtn">☰</button>
+        <button class="icon-btn mobile-only" id="menuBtn"
+          type="button" aria-label="Open navigation">☰</button>
         <div>
-          <div class="kicker">AGRICULTURE DECISION PLATFORM</div>
+          <div class="kicker">DIGITAL AGRICULTURE SERVICE PLATFORM</div>
           <h1 id="pageTitle">Farmer Overview</h1>
         </div>
       </div>
 
       <div class="top-actions">
-        <span class="demo-pill"><i></i> DEMO DATA</span>
-        <button class="icon-btn" id="alertsBtn">♧<b id="alertBadge">0</b></button>
-        <select id="language" aria-label="Language">
-          <option value="en">English</option>
+        <span class="demo-pill"><i></i> PROTOTYPE</span>
+        <button class="icon-btn" id="alertsBtn"
+          type="button" aria-label="View alerts">
+          ♧<b id="alertBadge">0</b>
+        </button>
+
+        <label class="sr-only" for="language">Choose language</label>
+        <select id="language" aria-label="Choose language">
           <option value="te">తెలుగు</option>
+          <option value="en">English</option>
           <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+          <option value="ta">தமிழ்</option>
+          <option value="kn">ಕನ್ನಡ</option>
         </select>
       </div>
     </header>
@@ -80,12 +100,17 @@
       <!-- OVERVIEW -->
       <section class="hero" id="overview">
         <div class="hero-copy">
-          <div class="kicker light">FARMER-FIRST INTELLIGENCE</div>
-          <h2>Make every<br><span>harvest count.</span></h2>
-          <p>Know your market. Plan for weather. Reach buyers. Manage procurement from one connected platform.</p>
+          <div class="kicker light">BUILT AROUND THE FARMER</div>
+          <h2>Better decisions.<br><span>Stronger harvests.</span></h2>
+          <p>
+            One digital destination for agricultural information,
+            market discovery, weather insights, farmer services
+            and procurement guidance.
+          </p>
+
           <div class="hero-actions">
             <a class="btn btn-gold" href="#market">Explore Market →</a>
-            <a class="hero-link" href="#procurement">Book Procurement Slot ↗</a>
+            <a class="hero-link" href="#assistant">Talk to Kisaan Vaani ↗</a>
           </div>
         </div>
 
@@ -98,51 +123,61 @@
         </div>
 
         <div class="hero-foot">
-          <span>ONE PLATFORM · TEN MODULES</span>
-          <span>BUILT AROUND THE FARMER</span>
+          <span>FARMER-FIRST DIGITAL SERVICES</span>
+          <span>ONE CONNECTED EXPERIENCE</span>
         </div>
       </section>
 
-      <div class="notice">
+      <!-- IMPORTANT PROTOTYPE DISCLOSURE -->
+      <div class="notice" role="note">
         <b>i</b>
-        <span>FarmDirect prototype. Sample market prices are clearly labelled. Real AI diagnosis, shared accounts, SMS and procurement integrations require verified backend services.</span>
+        <span>
+          FarmDirect 2.0 is an independent hackathon prototype.
+          It is not an official government website or department.
+          Sample market data, local demo records and prototype workflows
+          are labelled. Official services must be verified through
+          their respective government portals.
+        </span>
       </div>
 
       <!-- DASHBOARD METRICS -->
-      <section class="metric-grid">
+      <section class="metric-grid" aria-label="Dashboard summary">
         <article class="metric">
           <span class="metric-icon">₹</span>
-          <small>Best Demo Market Price</small>
+          <small>Indicative Market Price</small>
           <strong id="metricPrice">—</strong>
           <label>Illustrative sample only</label>
         </article>
+
         <article class="metric">
           <span class="metric-icon">☼</span>
           <small>Local Temperature</small>
           <strong id="metricTemp">—</strong>
           <label id="metricWeatherLabel">Weather not loaded</label>
         </article>
+
         <article class="metric">
           <span class="metric-icon">▣</span>
           <small>My Slot Bookings</small>
           <strong id="metricBookings">0</strong>
           <label>Saved on this device</label>
         </article>
+
         <article class="metric">
           <span class="metric-icon">♧</span>
           <small>Unread Alerts</small>
           <strong id="metricAlerts">0</strong>
-          <label>In-app notifications</label>
+          <label>Local notifications</label>
         </article>
       </section>
 
-      <!-- MARKET INTELLIGENCE -->
+      <!-- 01 MARKET INTELLIGENCE -->
       <section class="section" id="market">
         <div class="section-head">
           <div>
             <div class="kicker">01 / PRICE DISCOVERY</div>
             <h2>Mandi Intelligence</h2>
-            <p>Compare market prices and estimate your net return after transport.</p>
+            <p>Compare indicative prices and estimate returns after transport.</p>
           </div>
           <span class="tag amber">Sample Dataset · Not Live</span>
         </div>
@@ -172,7 +207,9 @@
               </select>
             </label>
 
-            <button class="btn btn-primary" id="compareBtn">Compare Mandis</button>
+            <button class="btn btn-primary" id="compareBtn" type="button">
+              Compare Mandis
+            </button>
           </div>
 
           <div class="market-summary" id="marketSummary"></div>
@@ -203,17 +240,20 @@
             <canvas id="priceChart" height="115"></canvas>
           </div>
 
-          <p class="micro-note">Real deployment requires verified AGMARKNET or data.gov.in data with correct commodity, market, date and unit.</p>
+          <p class="micro-note">
+            Production integration requires verified AGMARKNET or data.gov.in
+            data with commodity, market, date, unit and source attribution.
+          </p>
         </div>
       </section>
 
-      <!-- WEATHER -->
+      <!-- 02 WEATHER -->
       <section class="section" id="weather">
         <div class="section-head">
           <div>
             <div class="kicker">02 / CLIMATE & FIELD PLANNING</div>
             <h2>AgriWeather Intelligence</h2>
-            <p>Forecast information, rainfall outlook and field planning signals.</p>
+            <p>Weather information, rainfall outlook and field planning signals.</p>
           </div>
           <span class="tag green" id="weatherStatus">Ready to Locate</span>
         </div>
@@ -222,8 +262,11 @@
           <div class="panel weather-card">
             <div class="weather-top">
               <span>LOCAL CONDITIONS</span>
-              <button class="text-link" id="locateWeather">Use My Location ↗</button>
+              <button class="text-link" id="locateWeather" type="button">
+                Use My Location ↗
+              </button>
             </div>
+
             <div class="weather-current">
               <div class="weather-glyph" id="weatherGlyph">☼</div>
               <div>
@@ -231,7 +274,9 @@
                 <small id="weatherDescription">Choose location to load forecast</small>
               </div>
             </div>
+
             <p id="weatherPlace">Location not selected</p>
+
             <div class="weather-stats">
               <div><small>Humidity</small><b id="humidity">—</b></div>
               <div><small>Rain Chance</small><b id="rainChance">—</b></div>
@@ -241,9 +286,15 @@
 
           <div class="panel forecast-panel">
             <div class="panel-title">
-              <div><b>7-Day Outlook</b><small>Forecast provider: Open-Meteo</small></div>
-              <button class="text-link" id="refreshWeather">Refresh ↻</button>
+              <div>
+                <b>7-Day Outlook</b>
+                <small>Forecast provider: Open-Meteo</small>
+              </div>
+              <button class="text-link" id="refreshWeather" type="button">
+                Refresh ↻
+              </button>
             </div>
+
             <div id="forecastDays" class="forecast-days">
               <div class="empty">Allow location access to load forecast.</div>
             </div>
@@ -254,28 +305,36 @@
           <div class="advisory-mark">✳</div>
           <div>
             <b>Field Planning Note</b>
-            <p id="weatherAdvice">Weather-based crop advice will appear after forecast data loads. Verify severe weather warnings with official IMD advisories.</p>
+            <p id="weatherAdvice">
+              Weather-based guidance will appear after forecast data loads.
+              Verify severe weather warnings with official IMD advisories.
+            </p>
           </div>
         </div>
       </section>
 
-      <!-- MARKETPLACE -->
+      <!-- 03 FARMTRADE MARKETPLACE -->
       <section class="section" id="trade">
         <div class="section-head">
           <div>
             <div class="kicker">03 / DIRECT CROP DISCOVERY</div>
             <h2>FarmTrade Marketplace</h2>
-            <p>Publish produce, browse available lots and submit buyer enquiries.</p>
+            <p>Publish produce listings and browse locally saved demo lots.</p>
           </div>
           <span class="tag green">Local Demo Workflow</span>
         </div>
 
         <div class="split">
           <form class="panel form" id="listingForm">
-            <div class="panel-title"><b>Create a Crop Listing</b><small>Farmer Workspace</small></div>
+            <div class="panel-title">
+              <b>Create a Crop Listing</b>
+              <small>Farmer Workspace</small>
+            </div>
+
             <label>Crop / Variety
               <input id="listCrop" required placeholder="e.g. BPT Paddy">
             </label>
+
             <div class="form-row">
               <label>Quantity (Quintals)
                 <input id="listQty" type="number" min="1" required>
@@ -284,6 +343,7 @@
                 <input id="listPrice" type="number" min="1" required>
               </label>
             </div>
+
             <div class="form-row">
               <label>Quality Grade
                 <select id="listGrade">
@@ -293,15 +353,24 @@
                   <option>Organic Claimed — Unverified</option>
                 </select>
               </label>
+
               <label>Available Until
                 <input id="listUntil" type="date" required>
               </label>
             </div>
+
             <label>Village / District
               <input id="listLocation" required placeholder="Village, district">
             </label>
-            <button class="btn btn-primary full">Publish Listing</button>
-            <small class="micro-note">Real listings require verified buyer accounts and moderation.</small>
+
+            <button class="btn btn-primary full" type="submit">
+              Publish Demo Listing
+            </button>
+
+            <small class="micro-note">
+              Listings are stored locally in this browser. They are not
+              visible to other users without a shared backend.
+            </small>
           </form>
 
           <div class="panel">
@@ -316,15 +385,15 @@
         </div>
       </section>
 
-      <!-- AI CROP DOCTOR -->
+      <!-- 04 CROP DOCTOR -->
       <section class="section" id="doctor">
         <div class="section-head">
           <div>
-            <div class="kicker">04 / AI-ASSISTED FIELD SUPPORT</div>
-            <h2>AI Crop Doctor</h2>
-            <p>Upload a crop image for model-based analysis.</p>
+            <div class="kicker">04 / FIELD SUPPORT</div>
+            <h2>Crop Doctor</h2>
+            <p>Upload a crop image for preview and future model-based analysis.</p>
           </div>
-          <span class="tag amber">Model Connection Required</span>
+          <span class="tag amber">AI Model Connection Required</span>
         </div>
 
         <div class="split doctor-layout">
@@ -335,7 +404,7 @@
               <p>Use a clear daylight photo of one affected leaf.</p>
               <input id="leafFile" type="file" accept="image/*">
               <label class="btn btn-outline" for="leafFile">Choose Image</label>
-              <img id="leafPreview" alt="Selected leaf preview" hidden>
+              <img id="leafPreview" alt="Selected crop image preview" hidden>
             </div>
           </div>
 
@@ -349,48 +418,68 @@
                 <option>Maize</option>
               </select>
             </label>
+
             <label>Guidance Language
               <select id="doctorLang">
-                <option value="en">English</option>
                 <option value="te">తెలుగు</option>
+                <option value="en">English</option>
                 <option value="hi">हिन्दी</option>
+                <option value="ur">اردو</option>
+                <option value="ta">தமிழ்</option>
+                <option value="kn">ಕನ್ನಡ</option>
               </select>
             </label>
-            <button class="btn btn-primary" id="analyseBtn" type="button">Analyse Image</button>
+
+            <button class="btn btn-primary" id="analyseBtn" type="button">
+              Analyse Image
+            </button>
+
             <div class="diagnosis" id="diagnosis">
               <b>Awaiting Image</b>
-              <p>Image preview works locally. A diagnosis requires a tested vision-model endpoint.</p>
+              <p>
+                Image preview is available locally. A diagnosis requires
+                a tested and validated crop-disease model.
+              </p>
             </div>
-            <p class="micro-note">Do not apply pesticides based only on AI output. Confirm symptoms with an agriculture expert.</p>
+
+            <p class="micro-note">
+              Never apply pesticides based only on an automated suggestion.
+              Confirm symptoms with a qualified agriculture expert.
+            </p>
           </div>
         </div>
       </section>
 
-      <!-- GOVERNMENT SCHEMES -->
+      <!-- 05 GOVERNMENT SCHEMES -->
       <section class="section" id="schemes">
         <div class="section-head">
           <div>
             <div class="kicker">05 / PUBLIC AGRICULTURE SERVICES</div>
             <h2>Scheme Navigator</h2>
-            <p>Explore official programmes and prepare your application checklist.</p>
+            <p>Explore official programmes and prepare an application checklist.</p>
           </div>
+          <span class="tag green">Official Links</span>
         </div>
 
         <div class="scheme-grid">
           <article class="panel scheme">
             <span>INSURANCE / RISK</span>
             <h3>PM Fasal Bima Yojana</h3>
-            <p>Crop insurance information, enrolment guidance and claim-related services.</p>
+            <p>Crop insurance information, enrolment guidance and claim services.</p>
             <div class="scheme-meta">Verify notified crops, season and deadlines.</div>
-            <a href="https://pmfby.gov.in/" target="_blank" rel="noopener">Official Portal ↗</a>
+            <a href="https://pmfby.gov.in/" target="_blank" rel="noopener noreferrer">
+              Official Portal ↗
+            </a>
           </article>
 
           <article class="panel scheme">
             <span>MARKET ACCESS</span>
             <h3>e-NAM</h3>
-            <p>National Agriculture Market information for market access and price discovery.</p>
+            <p>National Agriculture Market information and market access.</p>
             <div class="scheme-meta">Confirm local mandi participation.</div>
-            <a href="https://enam.gov.in/" target="_blank" rel="noopener">Official Portal ↗</a>
+            <a href="https://enam.gov.in/" target="_blank" rel="noopener noreferrer">
+              Official Portal ↗
+            </a>
           </article>
 
           <article class="panel scheme">
@@ -398,22 +487,46 @@
             <h3>PM-KISAN</h3>
             <p>Official farmer support scheme information and beneficiary services.</p>
             <div class="scheme-meta">Check eligibility on the official portal.</div>
-            <a href="https://pmkisan.gov.in/" target="_blank" rel="noopener">Official Portal ↗</a>
+            <a href="https://pmkisan.gov.in/" target="_blank" rel="noopener noreferrer">
+              Official Portal ↗
+            </a>
           </article>
 
           <article class="panel scheme">
             <span>PRICE INFORMATION</span>
-            <h3>AGMARKNET / data.gov.in</h3>
-            <p>Commodity market price information, including min, max and modal price fields.</p>
+            <h3>AGMARKNET / Data Portal</h3>
+            <p>Commodity price information including min, max and modal prices.</p>
             <div class="scheme-meta">Verify market, date, commodity and unit.</div>
-            <a href="https://data.gov.in/" target="_blank" rel="noopener">Official Data Portal ↗</a>
+            <a href="https://agmarknet.gov.in/" target="_blank" rel="noopener noreferrer">
+              AGMARKNET ↗
+            </a>
+          </article>
+
+          <article class="panel scheme">
+            <span>SOIL INFORMATION</span>
+            <h3>Soil Health Card</h3>
+            <p>Access soil health information and related recommendations.</p>
+            <div class="scheme-meta">Use verified soil test results for decisions.</div>
+            <a href="https://soilhealth.dac.gov.in/" target="_blank" rel="noopener noreferrer">
+              Official Portal ↗
+            </a>
+          </article>
+
+          <article class="panel scheme">
+            <span>FARMER SERVICES</span>
+            <h3>AP Agriculture Services</h3>
+            <p>Explore agriculture services and information for Andhra Pradesh.</p>
+            <div class="scheme-meta">Check service availability and eligibility.</div>
+            <a href="https://apagriculture.vassarlabs.com/" target="_blank" rel="noopener noreferrer">
+              AP Agriculture Portal ↗
+            </a>
           </article>
         </div>
 
         <div class="panel checklist">
           <div>
             <b>Application Readiness Checklist</b>
-            <p>Exact document requirements vary by scheme and state.</p>
+            <p>Document requirements vary by scheme, location and season.</p>
           </div>
           <label><input type="checkbox"> Identity proof, if required</label>
           <label><input type="checkbox"> Land / cultivation records, if applicable</label>
@@ -423,27 +536,36 @@
         </div>
       </section>
 
-      <!-- PROCUREMENT -->
+      <!-- 06 PROCUREMENT -->
       <section class="section" id="procurement">
         <div class="section-head">
           <div>
             <div class="kicker">06 / PROCUREMENT OPERATIONS</div>
             <h2>Smart Slot & Queue Management</h2>
-            <p>Book an arrival window and follow your token through the yard.</p>
+            <p>Generate a demonstration arrival token and follow its local status.</p>
           </div>
-          <span class="tag green">Local Workflow</span>
+          <span class="tag green">Local Demo Workflow</span>
         </div>
 
         <div class="split">
           <form class="panel form" id="bookingForm">
-            <div class="panel-title"><b>Book Procurement Slot</b><small>Farmer Details</small></div>
+            <div class="panel-title">
+              <b>Book Procurement Slot</b>
+              <small>Demo Farmer Details</small>
+            </div>
+
             <label>Farmer Name
-              <input id="farmerName" required>
+              <input id="farmerName" required autocomplete="name">
             </label>
+
             <div class="form-row">
               <label>Mobile Number
-                <input id="farmerMobile" type="tel" pattern="[0-9]{10}" required placeholder="10 digits">
+                <input id="farmerMobile" type="tel"
+                  pattern="[0-9]{10}" required
+                  inputmode="numeric" maxlength="10"
+                  placeholder="10 digits">
               </label>
+
               <label>Crop
                 <select id="bookingCrop">
                   <option>Paddy</option>
@@ -454,21 +576,26 @@
                 </select>
               </label>
             </div>
+
             <div class="form-row">
               <label>Quantity (Quintals)
                 <input id="bookingQty" type="number" min="1" required>
               </label>
+
               <label>Vehicle Number
                 <input id="vehicleNo" placeholder="Optional">
               </label>
             </div>
+
             <label>Procurement Centre
               <input id="centre" required placeholder="Centre / Mandi Name">
             </label>
+
             <div class="form-row">
               <label>Date
                 <input id="bookingDate" type="date" required>
               </label>
+
               <label>Arrival Window
                 <select id="bookingShift">
                   <option>Morning</option>
@@ -477,7 +604,11 @@
                 </select>
               </label>
             </div>
-            <button class="btn btn-primary full">Generate Demo Token</button>
+
+            <button class="btn btn-primary full" type="submit">
+              Generate Demo Token
+            </button>
+
             <div id="bookingResult" class="result-box" aria-live="polite"></div>
           </form>
 
@@ -486,18 +617,26 @@
               <b>Queue Monitor</b>
               <span class="tag amber">Demo State</span>
             </div>
+
             <div class="token-display">
               <small>YOUR LATEST TOKEN</small>
               <strong id="latestToken">—</strong>
               <span id="latestStatus">No booking yet</span>
             </div>
+
             <div class="queue-metrics">
               <div><small>Now Serving</small><b id="nowServing">—</b></div>
               <div><small>Farmers Ahead</small><b id="aheadCount">—</b></div>
               <div><small>Estimated Wait</small><b id="waitEstimate">—</b></div>
             </div>
-            <button class="btn btn-outline full" id="advanceQueue">Advance Demo Queue</button>
-            <p class="micro-note">Real multi-user queue requires a secured backend and server-side state.</p>
+
+            <button class="btn btn-outline full" id="advanceQueue" type="button">
+              Advance Demo Queue
+            </button>
+
+            <p class="micro-note">
+              Real multi-user queue management requires secured server-side state.
+            </p>
           </div>
         </div>
 
@@ -506,93 +645,135 @@
             <b>My Bookings</b>
             <small id="bookingCountLabel">0 records</small>
           </div>
+
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Token</th><th>Crop</th><th>Centre</th><th>Date / Shift</th><th>Status</th></tr>
+                <tr>
+                  <th>Token</th>
+                  <th>Crop</th>
+                  <th>Centre</th>
+                  <th>Date / Shift</th>
+                  <th>Status</th>
+                </tr>
               </thead>
               <tbody id="bookingRows">
-                <tr><td colspan="5" class="empty-cell">No bookings created.</td></tr>
+                <tr>
+                  <td colspan="5" class="empty-cell">No bookings created.</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- PAYMENT TRACKING -->
+      <!-- 07 TRACKING -->
       <section class="section" id="tracking">
         <div class="section-head">
           <div>
             <div class="kicker">07 / TRANSACTION TRANSPARENCY</div>
             <h2>Procurement & Payment Tracking</h2>
-            <p>Follow the stages from arrival to settlement.</p>
+            <p>Check the demonstration booking stages using your local token.</p>
           </div>
         </div>
+
         <div class="panel">
-          <label class="search-label">Enter Your Token
+          <label class="search-label" for="trackToken">Enter Your Token
             <input id="trackToken" placeholder="FD-2026-0001">
           </label>
-          <button class="btn btn-primary" id="trackBtn">Track Procurement</button>
+
+          <button class="btn btn-primary" id="trackBtn" type="button">
+            Track Procurement
+          </button>
+
           <div id="trackingResult" class="tracking-result">
             <div class="empty">Enter a token created in this demo.</div>
           </div>
+
+          <p class="micro-note">
+            This prototype does not access real procurement or bank payment records.
+          </p>
         </div>
       </section>
 
-      <!-- VOICE ASSISTANT -->
+      <!-- 08 KISAAN VAANI -->
       <section class="section" id="assistant">
         <div class="section-head">
           <div>
-            <div class="kicker">08 / MULTILINGUAL ACCESS</div>
+            <div class="kicker">08 / VOICE-FIRST FARMER ACCESS</div>
             <h2>Kisaan Vaani</h2>
-            <p>Text and browser speech interface for farmer support.</p>
+            <p>Speak or type a question in your preferred language.</p>
           </div>
+          <span class="tag green">Multilingual Interface</span>
         </div>
+
         <div class="panel assistant">
           <label>Language
             <select id="voiceLang">
-              <option value="en-IN">English</option>
               <option value="te-IN">తెలుగు</option>
+              <option value="en-IN">English</option>
               <option value="hi-IN">हिन्दी</option>
+              <option value="ur-IN">اردو</option>
+              <option value="ta-IN">தமிழ்</option>
+              <option value="kn-IN">ಕನ್ನಡ</option>
             </select>
           </label>
+
           <label>Your Question
-            <textarea id="question" rows="3" placeholder="Ask about booking, market prices or schemes..."></textarea>
+            <textarea id="question" rows="3"
+              placeholder="Ask about market prices, weather, schemes or booking..."></textarea>
           </label>
+
           <div class="button-row">
-            <button class="btn btn-primary" id="askBtn">Ask Assistant</button>
-            <button class="btn btn-outline" id="voiceBtn">🎙 Speak Question</button>
+            <button class="btn btn-primary" id="askBtn" type="button">
+              Ask Assistant
+            </button>
+            <button class="btn btn-outline" id="voiceBtn" type="button">
+              🎙 Speak Question
+            </button>
           </div>
-          <div class="result-box" id="assistantAnswer">The assistant prototype can answer basic navigation and booking questions. Connect a secured AI backend for contextual answers.</div>
+
+          <div class="result-box" id="assistantAnswer" aria-live="polite">
+            Welcome to Kisaan Vaani. Ask a question to explore farmer services.
+          </div>
+
+          <p class="micro-note">
+            Browser speech support varies by device and language. This prototype
+            provides guided responses, not a connected AI agricultural expert.
+          </p>
         </div>
       </section>
 
-      <!-- ALERTS -->
+      <!-- 09 ALERTS -->
       <section class="section" id="alerts">
         <div class="section-head">
           <div>
-            <div class="kicker">09 / EVENT & ALERT ENGINE</div>
+            <div class="kicker">09 / EVENT & ALERT CENTRE</div>
             <h2>Smart Alert Centre</h2>
-            <p>Booking, token, buyer enquiry, weather and payment events.</p>
+            <p>Local booking, token, marketplace and weather notifications.</p>
           </div>
-          <button class="text-link" id="clearAlerts">Clear Read Alerts</button>
+
+          <button class="text-link" id="clearAlerts" type="button">
+            Clear Read Alerts
+          </button>
         </div>
+
         <div class="panel">
           <div class="alert-list" id="alertList">
-            <div class="empty">No alerts yet. Demo actions will create local notifications.</div>
+            <div class="empty">No alerts yet. Demo actions may create local notifications.</div>
           </div>
         </div>
       </section>
 
-      <!-- OFFICER DESK -->
+      <!-- 10 OFFICER DESK -->
       <section class="section" id="officer">
         <div class="section-head">
           <div>
             <div class="kicker">10 / CENTRE OPERATIONS</div>
             <h2>Officer Desk</h2>
-            <p>Demonstration controls for queue progression and procurement records.</p>
+            <p>Demonstration controls for queue progression and local records.</p>
           </div>
-          <span class="tag amber">Not Production-Secured</span>
+          <span class="tag amber">Demo · Not Production-Secured</span>
         </div>
 
         <div class="panel">
@@ -601,28 +782,47 @@
             <div><small>Queue State</small><b id="queueState">Idle</b></div>
             <div><small>Marketplace Listings</small><b id="officerListings">0</b></div>
           </div>
+
           <div class="button-row">
-            <button class="btn btn-primary" id="officerCall">Call Next Token</button>
-            <button class="btn btn-outline" id="toggleQueue">Pause Queue</button>
+            <button class="btn btn-primary" id="officerCall" type="button">
+              Call Next Token
+            </button>
+            <button class="btn btn-outline" id="toggleQueue" type="button">
+              Pause Queue
+            </button>
           </div>
+
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Token</th><th>Farmer</th><th>Crop</th><th>Quantity</th><th>Action</th></tr>
+                <tr>
+                  <th>Token</th>
+                  <th>Farmer</th>
+                  <th>Crop</th>
+                  <th>Quantity</th>
+                  <th>Action</th>
+                </tr>
               </thead>
               <tbody id="officerRows">
-                <tr><td colspan="5" class="empty-cell">No records.</td></tr>
+                <tr>
+                  <td colspan="5" class="empty-cell">No records.</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
-        <p class="micro-note">Do not deploy the officer panel publicly without authentication, authorization and audit logs.</p>
+
+        <p class="micro-note">
+          Do not deploy the officer panel publicly without authentication,
+          authorization, server-side access control and audit logs.
+        </p>
       </section>
 
+      <!-- FOOTER -->
       <footer class="footer">
         <b>FarmDirect 2.0</b>
         <span>Better Information. Better Market Decisions.</span>
-        <span>Prototype Build · Verify Official Data</span>
+        <span>Independent Hackathon Prototype · Verify Official Data</span>
       </footer>
 
     </div>
@@ -631,6 +831,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- Application scripts -->
 <script src="app.js"></script>
+<script src="voice.js"></script>
+
 </body>
 </html>
