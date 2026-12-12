@@ -1,649 +1,504 @@
 
 /* =========================================================
-   FARMDIRECT 2.0 — KISAAN VAANI
-   Voice-first multilingual farmer interface
-   Languages: Telugu, English, Hindi, Urdu, Tamil, Kannada
-   Frontend prototype — no external AI service required
+   FARMDIRECT 2.0 — KISAAN VAANI VOICE ENGINE
+   Languages: Telugu, English, Hindi, Tamil, Kannada, Malayalam
+   Browser speech engine + guided farmer-service responses.
+   No external AI API is claimed or required by this file.
 ========================================================= */
-
 (() => {
   "use strict";
 
-  const LANGUAGES = {
-    te: {
-      name: "తెలుగు",
-      locale: "te-IN",
-      greeting: "నమస్కారం! ఫార్మ్ డైరెక్ట్‌కు స్వాగతం. మీకు ఏ సహాయం కావాలి?",
-      listen: "మాట్లాడండి",
-      stop: "ఆపండి",
-      help: "మీకు ఎలా సహాయం చేయాలి?",
+  if (window.__FARMDIRECT_VOICE_READY__) return;
+  window.__FARMDIRECT_VOICE_READY__ = true;
+
+  const LANGS = {
+    te: { label: "తెలుగు", locale: "te-IN",
+      greeting: "నమస్కారం! మీకు ఏ సహాయం కావాలి?",
       placeholder: "మీ ప్రశ్నను ఇక్కడ టైప్ చేయండి...",
-      speak: "వినండి",
-      ask: "ప్రశ్న అడగండి",
-      listening: "మీ మాట వింటున్నాను...",
-      unsupported: "ఈ బ్రౌజర్‌లో వాయిస్ గుర్తింపు అందుబాటులో లేదు. దయచేసి ప్రశ్న టైప్ చేయండి.",
-      error: "మీ మాట అర్థం కాలేదు. మళ్లీ ప్రయత్నించండి.",
+      listen: "మాట్లాడండి", stop: "ఆపండి", ask: "ప్రశ్న అడగండి",
+      listening: "మీ మాట వింటున్నాను…",
+      ready: "మాట్లాడటానికి మైక్ బటన్ నొక్కండి.",
+      unsupported: "ఈ బ్రౌజర్‌లో వాయిస్ గుర్తింపు లేదు. ప్రశ్న టైప్ చేయండి.",
+      empty: "దయచేసి ముందుగా ప్రశ్న అడగండి.",
+      error: "మీ మాట స్పష్టంగా వినిపించలేదు. మళ్లీ ప్రయత్నించండి.",
       answers: {
-        market: "మార్కెట్ ధరలు తెలుసుకోవడానికి మార్కెట్ విభాగాన్ని తెరవండి. ప్రస్తుతం చూపించే ధరలు నమూనా డేటా మాత్రమే.",
-        weather: "వాతావరణ సమాచారం కోసం వాతావరణ విభాగాన్ని తెరవండి. మీ ప్రాంతానికి అనుమతి ఇస్తే అంచనా వివరాలు పొందవచ్చు.",
-        booking: "ప్రొక్యూర్‌మెంట్ స్లాట్ బుక్ చేయడానికి స్లాట్ బుకింగ్ విభాగాన్ని తెరవండి. ఇది ప్రస్తుతం డెమో బుకింగ్ మాత్రమే.",
-        schemes: "ప్రభుత్వ పథకాల వివరాల కోసం పథకాల విభాగాన్ని తెరవండి. తుది అర్హతను అధికారిక పోర్టల్‌లో నిర్ధారించండి.",
-        crop: "పంట సమస్య గురించి తెలుసుకోవడానికి క్రాప్ డాక్టర్ విభాగాన్ని తెరవండి. ప్రస్తుతం నిజమైన AI నిర్ధారణ అందుబాటులో లేదు.",
-        help: "మీరు ధరలు, వాతావరణం, పంట సమాచారం, ప్రభుత్వ పథకాలు లేదా బుకింగ్ గురించి అడగవచ్చు."
+        market: "మార్కెట్ ధరల కోసం మండీ ఇంటెలిజెన్స్ విభాగాన్ని తెరవండి. ప్రస్తుతం చూపించే ధరలు నమూనా సమాచారం మాత్రమే. అమ్మకానికి ముందు అధికారిక మార్కెట్ ధరను నిర్ధారించండి.",
+        weather: "వాతావరణ సమాచారం కోసం వెదర్ ఇంటెలిజెన్స్ విభాగాన్ని తెరవండి. మీ ప్రాంతం కోసం లొకేషన్ అనుమతి ఇవ్వండి. అత్యవసర హెచ్చరికలను అధికారిక వాతావరణ శాఖలో నిర్ధారించండి.",
+        schemes: "ప్రభుత్వ పథకాల కోసం స్కీమ్ నావిగేటర్ విభాగాన్ని తెరవండి. అర్హత, దరఖాస్తు తేదీలు, సబ్సిడీ వివరాలను అధికారిక ప్రభుత్వ పోర్టల్‌లో నిర్ధారించండి.",
+        crop: "పంట సమస్య కోసం క్రాప్ డాక్టర్ విభాగంలో స్పష్టమైన ఫోటోను అప్‌లోడ్ చేయండి. ఈ నమూనాలో ధృవీకరించిన ఏఐ వ్యాధి నిర్ధారణ లేదు. మందులు వాడే ముందు వ్యవసాయ అధికారిని సంప్రదించండి.",
+        booking: "స్లాట్ బుకింగ్ విభాగంలో వివరాలు నమోదు చేయండి. ఇది ప్రస్తుతానికి డెమో బుకింగ్ మాత్రమే; అధికారిక కొనుగోలు రిజర్వేషన్ కాదు.",
+        help: "పంట ధరలు, వాతావరణం, ప్రభుత్వ పథకాలు, పంట సమస్యలు లేదా స్లాట్ బుకింగ్ గురించి అడగండి."
       }
     },
-
-    en: {
-      name: "English",
-      locale: "en-IN",
-      greeting: "Hello! Welcome to FarmDirect. How can I help you today?",
-      listen: "Speak",
-      stop: "Stop",
-      help: "How can I help you?",
+    en: { label: "English", locale: "en-IN",
+      greeting: "Hello! How can I help you today?",
       placeholder: "Type your question here...",
-      speak: "Listen",
-      ask: "Ask question",
-      listening: "Listening to you...",
-      unsupported: "Voice recognition is not available in this browser. Please type your question.",
-      error: "I could not understand that. Please try again.",
+      listen: "Speak", stop: "Stop", ask: "Ask question",
+      listening: "Listening…", ready: "Press the microphone and speak.",
+      unsupported: "Speech recognition is unavailable in this browser. Please type your question.",
+      empty: "Please enter a question first.",
+      error: "I couldn't hear that clearly. Please try again.",
       answers: {
-        market: "Open Mandi Intelligence to explore market prices. Prices currently shown are sample data, not live mandi prices.",
-        weather: "Open Weather Intelligence to view the forecast. Allow location access if you want local weather information.",
-        booking: "Open Slot Booking to create a demonstration procurement booking. This is not an official procurement reservation.",
-        schemes: "Open Scheme Navigator to explore government programme information. Always verify eligibility on the official portal.",
-        crop: "Open Crop Doctor for image preview and guidance. A real AI diagnosis model is not connected yet.",
-        help: "You can ask about market prices, weather, crop support, government schemes or procurement booking."
+        market: "Open Mandi Intelligence for market information. Prices currently shown are illustrative sample data, not live mandi prices. Verify the latest official market rate before selling.",
+        weather: "Open Weather Intelligence and allow location access for local forecasts. Confirm severe weather warnings with the official weather department.",
+        schemes: "Open Government Schemes to explore programme information. Verify eligibility, deadlines and subsidy details on the official government portal.",
+        crop: "Open Crop Doctor and upload a clear crop photo. A validated AI disease diagnosis model is not connected in this prototype. Consult an agriculture expert before applying pesticides.",
+        booking: "Open Slot Booking to enter a demonstration booking. This is not an official procurement reservation.",
+        help: "You can ask about market prices, weather, government schemes, crop problems or procurement booking."
       }
     },
-
-    hi: {
-      name: "हिन्दी",
-      locale: "hi-IN",
-      greeting: "नमस्ते! फार्मडायरेक्ट में आपका स्वागत है। मैं आपकी कैसे मदद कर सकता हूँ?",
-      listen: "बोलें",
-      stop: "रोकें",
-      help: "मैं आपकी कैसे मदद करूँ?",
+    hi: { label: "हिन्दी", locale: "hi-IN",
+      greeting: "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?",
       placeholder: "अपना सवाल यहाँ लिखें...",
-      speak: "सुनें",
-      ask: "सवाल पूछें",
-      listening: "आपकी बात सुन रहा हूँ...",
-      unsupported: "इस ब्राउज़र में वॉइस पहचान उपलब्ध नहीं है। कृपया सवाल लिखें।",
-      error: "मैं समझ नहीं पाया। कृपया फिर से कोशिश करें।",
+      listen: "बोलें", stop: "रोकें", ask: "सवाल पूछें",
+      listening: "आपकी बात सुन रहा हूँ…", ready: "माइक दबाकर बोलें।",
+      unsupported: "इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। सवाल लिखें।",
+      empty: "कृपया पहले अपना सवाल लिखें।",
+      error: "मैं आपकी बात साफ़ नहीं सुन पाया। फिर कोशिश करें।",
       answers: {
-        market: "मंडी की कीमतें देखने के लिए मार्केट सेक्शन खोलें। अभी दिखाई गई कीमतें केवल नमूना डेटा हैं।",
-        weather: "मौसम की जानकारी के लिए मौसम सेक्शन खोलें। स्थानीय जानकारी के लिए लोकेशन की अनुमति दें।",
-        booking: "डेमो खरीद बुकिंग बनाने के लिए स्लॉट बुकिंग सेक्शन खोलें। यह आधिकारिक बुकिंग नहीं है।",
-        schemes: "सरकारी योजनाओं की जानकारी के लिए योजना सेक्शन खोलें। पात्रता आधिकारिक पोर्टल पर जाँचें।",
-        crop: "फसल सहायता के लिए क्रॉप डॉक्टर सेक्शन खोलें। अभी वास्तविक AI निदान उपलब्ध नहीं है।",
-        help: "आप मंडी कीमत, मौसम, फसल सहायता, सरकारी योजनाओं या बुकिंग के बारे में पूछ सकते हैं।"
+        market: "मंडी की जानकारी के लिए मंडी इंटेलिजेंस खोलें। अभी दिखाई गई कीमतें नमूना डेटा हैं, लाइव मंडी भाव नहीं। बेचने से पहले आधिकारिक भाव जाँचें।",
+        weather: "स्थानीय मौसम के लिए वेदर इंटेलिजेंस खोलें और लोकेशन की अनुमति दें। गंभीर चेतावनियाँ आधिकारिक मौसम विभाग से जाँचें।",
+        schemes: "सरकारी योजनाओं की जानकारी के लिए स्कीम नेविगेटर खोलें। पात्रता और अंतिम तारीख आधिकारिक पोर्टल पर जाँचें।",
+        crop: "क्रॉप डॉक्टर में फसल की साफ़ तस्वीर डालें। इस प्रोटोटाइप में सत्यापित AI रोग पहचान उपलब्ध नहीं है। दवा से पहले कृषि विशेषज्ञ से सलाह लें।",
+        booking: "स्लॉट बुकिंग में जानकारी भरें। यह केवल डेमो बुकिंग है, आधिकारिक खरीद आरक्षण नहीं।",
+        help: "आप मंडी भाव, मौसम, सरकारी योजनाओं, फसल की समस्या या बुकिंग के बारे में पूछ सकते हैं।"
       }
     },
-
-    ur: {
-      name: "اردو",
-      locale: "ur-IN",
-      greeting: "السلام علیکم! فارم ڈائریکٹ میں خوش آمدید۔ میں آپ کی کیا مدد کر سکتا ہوں؟",
-      listen: "بولیں",
-      stop: "روکیں",
-      help: "میں آپ کی کیا مدد کر سکتا ہوں؟",
-      placeholder: "اپنا سوال یہاں لکھیں...",
-      speak: "سنیں",
-      ask: "سوال پوچھیں",
-      listening: "آپ کی بات سن رہا ہوں...",
-      unsupported: "اس براؤزر میں آواز کی شناخت دستیاب نہیں۔ براہ کرم اپنا سوال لکھیں۔",
-      error: "میں آپ کی بات سمجھ نہیں سکا۔ دوبارہ کوشش کریں۔",
-      answers: {
-        market: "منڈی کی قیمتیں دیکھنے کے لیے مارکیٹ سیکشن کھولیں۔ موجودہ قیمتیں صرف نمونہ ڈیٹا ہیں۔",
-        weather: "موسم کی معلومات کے لیے موسم کا سیکشن کھولیں۔ مقامی معلومات کے لیے مقام کی اجازت دیں۔",
-        booking: "ڈیمو بکنگ کے لیے سلاٹ بکنگ سیکشن کھولیں۔ یہ سرکاری بکنگ نہیں ہے۔",
-        schemes: "سرکاری اسکیموں کی معلومات کے لیے اسکیم سیکشن کھولیں۔ اہلیت سرکاری پورٹل پر چیک کریں۔",
-        crop: "فصل کی مدد کے لیے کراپ ڈاکٹر سیکشن کھولیں۔ ابھی حقیقی AI تشخیص دستیاب نہیں ہے۔",
-        help: "آپ منڈی کی قیمت، موسم، فصل، سرکاری اسکیموں یا بکنگ کے بارے میں پوچھ سکتے ہیں۔"
-      }
-    },
-
-    ta: {
-      name: "தமிழ்",
-      locale: "ta-IN",
-      greeting: "வணக்கம்! ஃபார்ம் டைரக்டுக்கு வரவேற்கிறோம். நான் உங்களுக்கு எப்படி உதவலாம்?",
-      listen: "பேசுங்கள்",
-      stop: "நிறுத்து",
-      help: "நான் எப்படி உதவலாம்?",
+    ta: { label: "தமிழ்", locale: "ta-IN",
+      greeting: "வணக்கம்! உங்களுக்கு நான் எப்படி உதவலாம்?",
       placeholder: "உங்கள் கேள்வியை இங்கே எழுதுங்கள்...",
-      speak: "கேளுங்கள்",
-      ask: "கேள்வி கேளுங்கள்",
-      listening: "உங்கள் குரலைக் கேட்கிறேன்...",
-      unsupported: "இந்த உலாவியில் குரல் அறிதல் இல்லை. உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
-      error: "உங்கள் கேள்வியைப் புரிந்துகொள்ள முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      listen: "பேசுங்கள்", stop: "நிறுத்து", ask: "கேள்வி கேளுங்கள்",
+      listening: "உங்கள் குரலைக் கேட்கிறேன்…", ready: "மைக்ரோஃபோனை அழுத்திப் பேசுங்கள்.",
+      unsupported: "இந்த உலாவியில் குரல் அறிதல் இல்லை. கேள்வியைத் தட்டச்சு செய்யுங்கள்.",
+      empty: "முதலில் உங்கள் கேள்வியை உள்ளிடுங்கள்.",
+      error: "தெளிவாகக் கேட்கவில்லை. மீண்டும் முயற்சிக்கவும்.",
       answers: {
-        market: "சந்தை விலைகளைப் பார்க்க சந்தை பகுதியைத் திறக்கவும். இப்போது காட்டப்படும் விலைகள் மாதிரி தரவு மட்டுமே.",
-        weather: "வானிலை தகவலுக்கு வானிலை பகுதியைத் திறக்கவும். உள்ளூர் தகவலுக்கு இருப்பிட அனுமதி வழங்கவும்.",
-        booking: "செயல்விளக்க கொள்முதல் முன்பதிவுக்கு முன்பதிவு பகுதியைத் திறக்கவும். இது அதிகாரப்பூர்வ முன்பதிவு அல்ல.",
-        schemes: "அரசுத் திட்டங்களைப் பார்க்க திட்டங்கள் பகுதியைத் திறக்கவும். தகுதியை அதிகாரப்பூர்வ இணையதளத்தில் சரிபார்க்கவும்.",
-        crop: "பயிர் உதவிக்கு பயிர் மருத்துவர் பகுதியைத் திறக்கவும். உண்மையான AI நோய் கண்டறிதல் இன்னும் இணைக்கப்படவில்லை.",
-        help: "சந்தை விலை, வானிலை, பயிர் உதவி, அரசுத் திட்டங்கள் அல்லது முன்பதிவு பற்றி கேட்கலாம்."
+        market: "சந்தை விலைகளுக்கு மண்டி இன்டெலிஜென்ஸ் பகுதியைத் திறக்கவும். தற்போது காட்டப்படும் விலைகள் மாதிரி தரவு மட்டுமே; நேரடி விலைகள் அல்ல.",
+        weather: "உள்ளூர் வானிலைக்கு வெதர் இன்டெலிஜென்ஸ் பகுதியைத் திறந்து இருப்பிட அனுமதி வழங்கவும். அவசர எச்சரிக்கைகளை அதிகாரப்பூர்வ தளத்தில் சரிபார்க்கவும்.",
+        schemes: "அரசுத் திட்டங்களுக்கு ஸ்கீம் நேவிகேட்டரைத் திறக்கவும். தகுதி மற்றும் கடைசி தேதியை அதிகாரப்பூர்வ இணையதளத்தில் சரிபார்க்கவும்.",
+        crop: "பயிர் மருத்துவர் பகுதியில் தெளிவான புகைப்படத்தைப் பதிவேற்றவும். இந்த மாதிரியில் சரிபார்க்கப்பட்ட AI நோய் கண்டறிதல் இல்லை. மருந்து பயன்படுத்துவதற்கு முன் வேளாண் நிபுணரை அணுகவும்.",
+        booking: "ஸ்லாட் முன்பதிவு பகுதியில் விவரங்களை உள்ளிடவும். இது மாதிரி முன்பதிவு மட்டுமே; அதிகாரப்பூர்வ கொள்முதல் முன்பதிவு அல்ல.",
+        help: "சந்தை விலை, வானிலை, அரசுத் திட்டங்கள், பயிர் பிரச்சினைகள் அல்லது முன்பதிவு பற்றி கேட்கலாம்."
       }
     },
-
-    kn: {
-      name: "ಕನ್ನಡ",
-      locale: "kn-IN",
-      greeting: "ನಮಸ್ಕಾರ! ಫಾರ್ಮ್ ಡೈರೆಕ್ಟ್‌ಗೆ ಸ್ವಾಗತ. ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
-      listen: "ಮಾತನಾಡಿ",
-      stop: "ನಿಲ್ಲಿಸಿ",
-      help: "ನಾನು ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
+    kn: { label: "ಕನ್ನಡ", locale: "kn-IN",
+      greeting: "ನಮಸ್ಕಾರ! ನಿಮಗೆ ನಾನು ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
       placeholder: "ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ...",
-      speak: "ಕೇಳಿ",
-      ask: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
-      listening: "ನಿಮ್ಮ ಮಾತನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ...",
-      unsupported: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",
-      error: "ನಿಮ್ಮ ಮಾತು ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      listen: "ಮಾತನಾಡಿ", stop: "ನಿಲ್ಲಿಸಿ", ask: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
+      listening: "ನಿಮ್ಮ ಮಾತನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ…", ready: "ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ.",
+      unsupported: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+      empty: "ಮೊದಲು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ನಮೂದಿಸಿ.",
+      error: "ನಿಮ್ಮ ಮಾತು ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       answers: {
-        market: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳನ್ನು ನೋಡಲು ಮಾರುಕಟ್ಟೆ ವಿಭಾಗ ತೆರೆಯಿರಿ. ಈಗ ತೋರಿಸಿರುವ ಬೆಲೆಗಳು ಮಾದರಿ ಮಾಹಿತಿ ಮಾತ್ರ.",
-        weather: "ಹವಾಮಾನ ಮಾಹಿತಿಗಾಗಿ ಹವಾಮಾನ ವಿಭಾಗ ತೆರೆಯಿರಿ. ಸ್ಥಳೀಯ ಮಾಹಿತಿಗೆ ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ.",
-        booking: "ಪ್ರದರ್ಶನ ಖರೀದಿ ಕಾಯ್ದಿರಿಸಲು ಬುಕಿಂಗ್ ವಿಭಾಗ ತೆರೆಯಿರಿ. ಇದು ಅಧಿಕೃತ ಬುಕಿಂಗ್ ಅಲ್ಲ.",
-        schemes: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳಿಗಾಗಿ ಯೋಜನೆ ವಿಭಾಗ ತೆರೆಯಿರಿ. ಅರ್ಹತೆಯನ್ನು ಅಧಿಕೃತ ಜಾಲತಾಣದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
-        crop: "ಬೆಳೆ ಸಹಾಯಕ್ಕಾಗಿ ಕ್ರಾಪ್ ಡಾಕ್ಟರ್ ವಿಭಾಗ ತೆರೆಯಿರಿ. ನಿಜವಾದ AI ರೋಗ ಪತ್ತೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
-        help: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ, ಹವಾಮಾನ, ಬೆಳೆ ಸಹಾಯ, ಸರ್ಕಾರಿ ಯೋಜನೆ ಅಥವಾ ಬುಕಿಂಗ್ ಬಗ್ಗೆ ಕೇಳಬಹುದು."
+        market: "ಮಾರುಕಟ್ಟೆ ಮಾಹಿತಿಗಾಗಿ ಮಂಡಿ ಇಂಟೆಲಿಜೆನ್ಸ್ ತೆರೆಯಿರಿ. ಈಗ ತೋರಿಸಿರುವ ಬೆಲೆಗಳು ಮಾದರಿ ಮಾಹಿತಿ ಮಾತ್ರ; ನೇರ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳಲ್ಲ.",
+        weather: "ಸ್ಥಳೀಯ ಹವಾಮಾನಕ್ಕಾಗಿ ವೆದರ್ ಇಂಟೆಲಿಜೆನ್ಸ್ ತೆರೆಯಿರಿ ಮತ್ತು ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ. ತುರ್ತು ಎಚ್ಚರಿಕೆಗಳನ್ನು ಅಧಿಕೃತ ಇಲಾಖೆಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
+        schemes: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳಿಗಾಗಿ ಸ್ಕೀಮ್ ನ್ಯಾವಿಗೇಟರ್ ತೆರೆಯಿರಿ. ಅರ್ಹತೆ ಮತ್ತು ಕೊನೆಯ ದಿನಾಂಕವನ್ನು ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
+        crop: "ಕ್ರಾಪ್ ಡಾಕ್ಟರ್‌ನಲ್ಲಿ ಸ್ಪಷ್ಟವಾದ ಬೆಳೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಈ ಮಾದರಿಯಲ್ಲಿ ಪರಿಶೀಲಿತ AI ರೋಗ ಪತ್ತೆ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಔಷಧಿ ಬಳಸುವ ಮೊದಲು ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+        booking: "ಸ್ಲಾಟ್ ಬುಕಿಂಗ್‌ನಲ್ಲಿ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ. ಇದು ಡೆಮೋ ಬುಕಿಂಗ್ ಮಾತ್ರ; ಅಧಿಕೃತ ಖರೀದಿ ಕಾಯ್ದಿರಿಸುವಿಕೆ ಅಲ್ಲ.",
+        help: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ, ಹವಾಮಾನ, ಸರ್ಕಾರಿ ಯೋಜನೆ, ಬೆಳೆ ಸಮಸ್ಯೆ ಅಥವಾ ಬುಕಿಂಗ್ ಬಗ್ಗೆ ಕೇಳಬಹುದು."
+      }
+    },
+    ml: { label: "മലയാളം", locale: "ml-IN",
+      greeting: "നമസ്കാരം! ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കണം?",
+      placeholder: "നിങ്ങളുടെ ചോദ്യം ഇവിടെ എഴുതുക...",
+      listen: "സംസാരിക്കുക", stop: "നിർത്തുക", ask: "ചോദിക്കുക",
+      listening: "നിങ്ങളുടെ ശബ്ദം കേൾക്കുന്നു…", ready: "മൈക്രോഫോൺ അമർത്തി സംസാരിക്കുക.",
+      unsupported: "ഈ ബ്രൗസറിൽ ശബ്ദ തിരിച്ചറിയൽ ലഭ്യമല്ല. ചോദ്യം ടൈപ്പ് ചെയ്യുക.",
+      empty: "ദയവായി ആദ്യം ചോദ്യം നൽകുക.",
+      error: "വ്യക്തമായി കേൾക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+      answers: {
+        market: "വിപണി വിവരങ്ങൾക്ക് മണ്ടി ഇന്റലിജൻസ് തുറക്കുക. ഇപ്പോൾ കാണിക്കുന്ന വിലകൾ മാതൃകാ ഡാറ്റ മാത്രമാണ്; തത്സമയ വിലകളല്ല.",
+        weather: "പ്രാദേശിക കാലാവസ്ഥയ്ക്കായി വെതർ ഇന്റലിജൻസ് തുറന്ന് ലൊക്കേഷൻ അനുമതി നൽകുക. അടിയന്തര മുന്നറിയിപ്പുകൾ ഔദ്യോഗിക വകുപ്പിൽ പരിശോധിക്കുക.",
+        schemes: "സർക്കാർ പദ്ധതികൾക്കായി സ്കീം നാവിഗേറ്റർ തുറക്കുക. യോഗ്യതയും അവസാന തീയതിയും ഔദ്യോഗിക പോർട്ടലിൽ പരിശോധിക്കുക.",
+        crop: "ക്രോപ്പ് ഡോക്ടറിൽ വ്യക്തമായ വിളയുടെ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക. ഈ മാതൃകയിൽ സ്ഥിരീകരിച്ച AI രോഗനിർണയം ബന്ധിപ്പിച്ചിട്ടില്ല. കീടനാശിനി ഉപയോഗിക്കുന്നതിന് മുമ്പ് കൃഷി വിദഗ്ധനെ സമീപിക്കുക.",
+        booking: "സ്ലോട്ട് ബുക്കിംഗിൽ വിവരങ്ങൾ നൽകുക. ഇത് ഡെമോ ബുക്കിംഗ് മാത്രമാണ്; ഔദ്യോഗിക സംഭരണ ബുക്കിംഗ് അല്ല.",
+        help: "വിപണി വില, കാലാവസ്ഥ, സർക്കാർ പദ്ധതികൾ, വിള പ്രശ്നങ്ങൾ അല്ലെങ്കിൽ ബുക്കിംഗ് എന്നിവ ചോദിക്കാം."
       }
     }
   };
 
-  const NAVIGATION = {
-    market: "#market",
-    weather: "#weather",
-    booking: "#procurement",
-    schemes: "#schemes",
-    crop: "#doctor",
-    help: "#assistant"
+  const LANG_TO_LOCALE = Object.fromEntries(
+    Object.entries(LANGS).map(([key, value]) => [key, value.locale])
+  );
+
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const state = {
+    language: "te",
+    recognition: null,
+    listening: false,
+    lastAnswer: "",
+    voices: []
   };
 
-  const KEYWORDS = {
-    market: [
-      "price", "market", "mandi", "rate", "ధర", "మార్కెట్",
-      "ధరలు", "మండీ", "भाव", "मंडी", "قیمت", "منڈی",
-      "விலை", "மார்க்கெட்", "ಬೆಲೆ", "ಮಾರುಕಟ್ಟೆ"
-    ],
-    weather: [
-      "weather", "rain", "temperature", "forecast", "వాతావరణ",
-      "వర్షం", "మంచు", "मौसम", "बारिश", "موسم", "بارش",
-      "வானிலை", "மழை", "ಹವಾಮಾನ", "ಮಳೆ"
-    ],
-    booking: [
-      "booking", "slot", "token", "procurement", "book",
-      "బుకింగ్", "టోకెన్", "స్లాట్", "बुकिंग", "टोकन",
-      "بکنگ", "ٹوکن", "முன்பதிவு", "டோக்கன்",
-      "ಬುಕಿಂಗ್", "ಟೋಕನ್"
-    ],
-    schemes: [
-      "scheme", "subsidy", "government", "pm kisan",
-      "పథకం", "సబ్సిడీ", "ప్రభుత్వ", "योजना", "सब्सिडी",
-      "اسکیم", "سبسڈی", "திட்டம்", "மானியம்",
-      "ಯೋಜನೆ", "ಸಬ್ಸಿಡಿ"
-    ],
-    crop: [
-      "crop", "leaf", "disease", "plant", "పంట", "ఆకు",
-      "తెగులు", "रोग", "फसल", "पत्ता", "فصل", "بیماری",
-      "பயிர்", "நோய்", "ಬೆಳೆ", "ರೋಗ"
-    ]
-  };
+  const $ = (id) => document.getElementById(id);
 
-  let currentLanguage = "te";
-  let recognition = null;
-  let isListening = false;
-
-  const speechSupported =
-    "SpeechRecognition" in window ||
-    "webkitSpeechRecognition" in window;
-
-  const synthesisSupported = "speechSynthesis" in window;
-
-  function getLanguage() {
-    return LANGUAGES[currentLanguage] || LANGUAGES.te;
+  function languageKey(value) {
+    if (LANGS[value]) return value;
+    const found = Object.keys(LANG_TO_LOCALE)
+      .find(key => LANG_TO_LOCALE[key].toLowerCase() === String(value).toLowerCase());
+    return found || "te";
   }
 
-  function addStyles() {
-    if (document.getElementById("fd-voice-styles")) return;
-
-    const style = document.createElement("style");
-    style.id = "fd-voice-styles";
-    style.textContent = `
-      .fd-voice-card {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 18px;
-        margin: 20px 0;
-        padding: 22px;
-        border: 1px solid #dce8df;
-        border-radius: 18px;
-        background: linear-gradient(120deg,#ffffff,#f0f6f0);
-        box-shadow: 0 8px 25px rgba(23,59,45,.06);
-      }
-      .fd-voice-copy { min-width: 0; }
-      .fd-voice-eyebrow {
-        color: #28734b;
-        font-size: 10px;
-        font-weight: 800;
-        letter-spacing: 1.7px;
-        margin-bottom: 5px;
-      }
-      .fd-voice-title {
-        color: #173b2d;
-        font-size: clamp(19px,3vw,25px);
-        font-weight: 800;
-        line-height: 1.25;
-      }
-      .fd-voice-description {
-        color: #65766b;
-        margin-top: 6px;
-        font-size: 13px;
-      }
-      .fd-voice-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 9px;
-        align-items: center;
-      }
-      .fd-voice-button {
-        min-height: 52px;
-        min-width: 125px;
-        padding: 12px 18px;
-        border: 0;
-        border-radius: 12px;
-        background: #173b2d;
-        color: #fff;
-        font-weight: 800;
-        cursor: pointer;
-      }
-      .fd-voice-button.secondary {
-        background: #e7efe8;
-        color: #173b2d;
-        border: 1px solid #d6e3d8;
-      }
-      .fd-voice-button:focus-visible,
-      .fd-voice-input:focus-visible {
-        outline: 3px solid #d5a84e;
-        outline-offset: 3px;
-      }
-      .fd-voice-workspace {
-        margin: 0 0 25px;
-        padding: 20px;
-        border: 1px solid #e3eae4;
-        border-radius: 16px;
-        background: #fff;
-      }
-      .fd-voice-workspace[hidden] { display: none; }
-      .fd-voice-input {
-        width: 100%;
-        min-height: 54px;
-        padding: 13px 15px;
-        border: 1px solid #dce5de;
-        border-radius: 11px;
-        color: #1d2b24;
-        background: #fff;
-        font: inherit;
-        resize: vertical;
-      }
-      .fd-voice-status {
-        min-height: 24px;
-        margin: 10px 0;
-        color: #28734b;
-        font-size: 13px;
-        font-weight: 700;
-      }
-      .fd-voice-answer {
-        padding: 15px;
-        border-radius: 11px;
-        background: #f3f7f3;
-        color: #263d2e;
-        line-height: 1.7;
-        white-space: pre-wrap;
-      }
-      .fd-voice-language {
-        min-height: 44px;
-        padding: 8px 12px;
-        border: 1px solid #dce5de;
-        border-radius: 9px;
-        background: white;
-        color: #173b2d;
-      }
-      @media(max-width:700px) {
-        .fd-voice-card { grid-template-columns: 1fr; padding: 17px; }
-        .fd-voice-actions { width: 100%; }
-        .fd-voice-button { flex: 1; min-width: 110px; }
-        .fd-voice-workspace { padding: 15px; }
-      }
-    `;
-
-    document.head.appendChild(style);
+  function currentLanguage() {
+    return LANGS[state.language];
   }
 
-  function createInterface() {
-    if (document.getElementById("fdVoiceCard")) return;
+  function setStatus(message, type = "normal") {
+    const status = $("fdVoiceStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = type;
+  }
 
-    const host =
-      document.querySelector(".notice") ||
-      document.querySelector(".content");
+  function setAnswer(message) {
+    const output = $("assistantAnswer");
+    if (output) output.textContent = message;
+    state.lastAnswer = message;
+  }
 
-    if (!host) return;
+  function syncLanguage(value) {
+    state.language = languageKey(value);
+    const lang = currentLanguage();
+    const mainSelect = $("language");
+    const voiceSelect = $("voiceLang");
 
-    addStyles();
+    if (mainSelect) mainSelect.value = state.language;
+    if (voiceSelect) voiceSelect.value = lang.locale;
 
-    const card = document.createElement("section");
-    card.className = "fd-voice-card";
-    card.id = "fdVoiceCard";
-    card.setAttribute("aria-label", "Kisaan Vaani voice assistant");
+    const question = $("question");
+    if (question) question.placeholder = lang.placeholder;
 
-    card.innerHTML = `
-      <div class="fd-voice-copy">
-        <div class="fd-voice-eyebrow">FARMDIRECT · KISAAN VAANI</div>
-        <div class="fd-voice-title" id="fdVoiceGreeting"></div>
-        <p class="fd-voice-description" id="fdVoiceHelp"></p>
-      </div>
-      <div class="fd-voice-actions">
-        <select class="fd-voice-language" id="fdVoiceLanguage"
-          aria-label="Choose language">
-          <option value="te">తెలుగు</option>
-          <option value="en">English</option>
-          <option value="hi">हिन्दी</option>
-          <option value="ur">اردو</option>
-          <option value="ta">தமிழ்</option>
-          <option value="kn">ಕನ್ನಡ</option>
-        </select>
-        <button class="fd-voice-button" id="fdStartVoice" type="button">
-          🎙 <span id="fdListenLabel"></span>
-        </button>
-      </div>
+    const button = $("voiceBtn");
+    if (button) button.textContent = "🎙 " + lang.listen;
+
+    setStatus(lang.ready);
+  }
+
+  function installLanguageOptions() {
+    const mainSelect = $("language");
+    const voiceSelect = $("voiceLang");
+
+    const options = Object.entries(LANGS);
+    if (mainSelect) {
+      mainSelect.innerHTML = options.map(([key, item]) =>
+        `<option value="${key}">${item.label}</option>`
+      ).join("");
+    }
+    if (voiceSelect) {
+      voiceSelect.innerHTML = options.map(([key, item]) =>
+        `<option value="${item.locale}">${item.label}</option>`
+      ).join("");
+    }
+  }
+
+  function installVoiceStatus() {
+    const panel = document.querySelector("#assistant .assistant") ||
+      document.querySelector("#assistant .panel");
+    if (!panel || $("fdVoiceStatus")) return;
+
+    const status = document.createElement("div");
+    status.id = "fdVoiceStatus";
+    status.className = "result-box";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.style.margin = "12px 0";
+    status.textContent = currentLanguage().ready;
+
+    const answer = $("assistantAnswer");
+    if (answer) answer.insertAdjacentElement("beforebegin", status);
+    else panel.appendChild(status);
+
+    const actions = document.createElement("div");
+    actions.className = "button-row";
+    actions.style.marginTop = "10px";
+    actions.innerHTML = `
+      <button class="btn btn-outline" id="fdSpeakAnswer" type="button">🔊 Read answer aloud</button>
+      <button class="btn btn-outline" id="fdStopAnswer" type="button">■ Stop audio</button>
     `;
+    const target = $("assistantAnswer");
+    if (target) target.insertAdjacentElement("afterend", actions);
+    else panel.appendChild(actions);
 
-    const workspace = document.createElement("section");
-    workspace.className = "fd-voice-workspace";
-    workspace.id = "fdVoiceWorkspace";
-    workspace.hidden = true;
+    $("fdSpeakAnswer").addEventListener("click", speakLastAnswer);
+    $("fdStopAnswer").addEventListener("click", stopAudio);
+  }
 
-    workspace.innerHTML = `
-      <textarea class="fd-voice-input" id="fdVoiceQuestion"
-        rows="2" aria-label="Ask your question"></textarea>
-      <div class="fd-voice-status" id="fdVoiceStatus" aria-live="polite"></div>
-      <div class="fd-voice-actions">
-        <button class="fd-voice-button" id="fdAskVoice" type="button"></button>
-        <button class="fd-voice-button secondary" id="fdReadVoice"
-          type="button"></button>
-        <button class="fd-voice-button secondary" id="fdStopVoice"
-          type="button"></button>
-      </div>
-      <div class="fd-voice-answer" id="fdVoiceAnswer" aria-live="polite"></div>
-    `;
+  function detectIntent(text) {
+    const value = text.toLocaleLowerCase();
 
-    host.insertAdjacentElement("afterend", card);
-    card.insertAdjacentElement("afterend", workspace);
+    const groups = {
+      market: [
+        "price", "market", "mandi", "rate", "ధర", "మార్కెట్", "మండీ",
+        "भाव", "मंडी", "விலை", "சந்தை", "ಬೆಲೆ", "ಮಾರುಕಟ್ಟೆ",
+        "വില", "വിപണി"
+      ],
+      weather: [
+        "weather", "rain", "temperature", "forecast", "వాతావరణ", "వర్షం",
+        "मौसम", "बारिश", "வானிலை", "மழை", "ಹವಾಮಾನ", "ಮಳೆ",
+        "കാലാവസ്ഥ", "മഴ"
+      ],
+      schemes: [
+        "scheme", "subsidy", "government", "pm kisan", "పథకం", "సబ్సిడీ",
+        "ప్రభుత్వ", "योजना", "सब्सिडी", "திட்டம்", "மானியம்",
+        "ಯೋಜನೆ", "ಸಬ್ಸಿಡಿ", "പദ്ധതി", "സബ്സിഡി"
+      ],
+      crop: [
+        "crop", "leaf", "disease", "plant", "పంట", "ఆకు", "తెగులు",
+        "फसल", "रोग", "பயிர்", "நோய்", "ಬೆಳೆ", "ರೋಗ",
+        "വിള", "രോഗം"
+      ],
+      booking: [
+        "booking", "slot", "token", "procurement", "book", "బుకింగ్",
+        "టోకెన్", "స్లాట్", "बुकिंग", "முன்பதிவு", "ಬುಕಿಂಗ್",
+        "ಟೋಕನ್", "ബുക്കിംഗ്"
+      ]
+    };
 
-    document.getElementById("fdVoiceLanguage")
-      .addEventListener("change", event => {
-        setLanguage(event.target.value, true);
-      });
+    for (const [intent, words] of Object.entries(groups)) {
+      if (words.some(word => value.includes(word))) return intent;
+    }
+    return "help";
+  }
 
-    document.getElementById("fdStartVoice")
-      .addEventListener("click", startListening);
+  function navigateToIntent(intent) {
+    const targets = {
+      market: "#market",
+      weather: "#weather",
+      schemes: "#schemes",
+      crop: "#doctor",
+      booking: "#procurement",
+      help: "#assistant"
+    };
+    const link = document.querySelector(`a[href="${targets[intent]}"]`);
+    if (link) link.click();
+    else {
+      const section = $(targets[intent].slice(1));
+      if (section) section.scrollIntoView({ behavior: "smooth" });
+    }
+  }
 
-    document.getElementById("fdAskVoice")
-      .addEventListener("click", answerQuestion);
+  function answerQuestion() {
+    const question = $("question");
+    const text = question ? question.value.trim() : "";
+    const lang = currentLanguage();
 
-    document.getElementById("fdReadVoice")
-      .addEventListener("click", readAnswer);
+    if (!text) {
+      setStatus(lang.empty, "error");
+      return;
+    }
 
-    document.getElementById("fdStopVoice")
-      .addEventListener("click", stopSpeech);
+    const intent = detectIntent(text);
+    const answer = lang.answers[intent] || lang.answers.help;
+    setAnswer(answer);
+    setStatus("✓ " + lang.label + " · " + "Response ready", "success");
+    navigateToIntent(intent);
 
-    document.getElementById("fdVoiceQuestion")
-      .addEventListener("keydown", event => {
+    // Speak only after the farmer explicitly asks a question.
+    speakText(answer);
+  }
+
+  function chooseVoice(locale) {
+    const voices = state.voices.length
+      ? state.voices
+      : window.speechSynthesis.getVoices();
+
+    const prefix = locale.split("-")[0].toLowerCase();
+    return voices.find(v => v.lang.toLowerCase() === locale.toLowerCase()) ||
+      voices.find(v => v.lang.toLowerCase().startsWith(prefix)) ||
+      null;
+  }
+
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    state.voices = window.speechSynthesis.getVoices() || [];
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) {
+      setStatus("Audio playback is not supported in this browser.", "error");
+      return;
+    }
+    if (!text) return;
+
+    stopAudio();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    const locale = currentLanguage().locale;
+    const voice = chooseVoice(locale);
+
+    utterance.lang = locale;
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.88;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    utterance.onstart = () => setStatus("🔊 " + currentLanguage().label + " · Speaking…");
+    utterance.onend = () => setStatus("✓ " + currentLanguage().ready, "success");
+    utterance.onerror = () => setStatus(
+      "Audio voice is unavailable for this language on this device. Try another installed voice or read the text.",
+      "error"
+    );
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function speakLastAnswer() {
+    const text = state.lastAnswer || ($("assistantAnswer")?.textContent || "").trim();
+    if (text) speakText(text);
+    else setStatus(currentLanguage().empty, "error");
+  }
+
+  function stopAudio() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function stopListening() {
+    if (state.recognition && state.listening) {
+      try { state.recognition.stop(); } catch (_) {}
+    }
+    state.listening = false;
+    const button = $("voiceBtn");
+    if (button) button.textContent = "🎙 " + currentLanguage().listen;
+  }
+
+  function startListening() {
+    const lang = currentLanguage();
+
+    if (!SpeechRecognition) {
+      setStatus(lang.unsupported, "error");
+      return;
+    }
+
+    stopAudio();
+    stopListening();
+
+    try {
+      const recognition = new SpeechRecognition();
+      state.recognition = recognition;
+      recognition.lang = lang.locale;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      let finalText = "";
+
+      recognition.onstart = () => {
+        state.listening = true;
+        const button = $("voiceBtn");
+        if (button) button.textContent = "■ " + lang.stop;
+        setStatus(lang.listening);
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += transcript;
+          else interim += transcript;
+        }
+        const question = $("question");
+        if (question) question.value = (finalText || interim).trim();
+      };
+
+      recognition.onerror = (event) => {
+        state.listening = false;
+        const messages = {
+          "not-allowed": "Microphone permission blocked. Allow microphone access in browser site settings.",
+          "service-not-allowed": "Browser speech service is unavailable. Check browser permissions and internet.",
+          "no-speech": lang.error,
+          "audio-capture": "No microphone detected. Connect or enable a microphone.",
+          "network": "Speech service network error. Check your internet connection.",
+          "language-not-supported": "This browser speech service does not support this language. Try typing."
+        };
+        setStatus(messages[event.error] || lang.error, "error");
+      };
+
+      recognition.onend = () => {
+        state.listening = false;
+        const button = $("voiceBtn");
+        if (button) button.textContent = "🎙 " + currentLanguage().listen;
+
+        const question = $("question");
+        const spoken = finalText.trim() || (question ? question.value.trim() : "");
+        if (spoken) {
+          if (question) question.value = spoken;
+          answerQuestion();
+        } else {
+          setStatus(currentLanguage().error, "error");
+        }
+      };
+
+      recognition.start();
+    } catch (error) {
+      state.listening = false;
+      setStatus("Could not start microphone. Refresh the page and allow microphone access.", "error");
+    }
+  }
+
+  function bindControls() {
+    const mainLanguage = $("language");
+    const voiceLanguage = $("voiceLang");
+    const voiceButton = $("voiceBtn");
+    const askButton = $("askBtn");
+
+    if (mainLanguage) {
+      mainLanguage.addEventListener("change", () => syncLanguage(mainLanguage.value));
+    }
+    if (voiceLanguage) {
+      voiceLanguage.addEventListener("change", () => syncLanguage(voiceLanguage.value));
+    }
+
+    // Capture these clicks before the older app.js handlers to avoid duplicate actions.
+    if (voiceButton) {
+      voiceButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (state.listening) stopListening();
+        else startListening();
+      }, true);
+    }
+
+    if (askButton) {
+      askButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        answerQuestion();
+      }, true);
+    }
+
+    const question = $("question");
+    if (question) {
+      question.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
           answerQuestion();
         }
       });
-
-    setLanguage(currentLanguage, false);
+    }
   }
 
-  function setLanguage(language, updateMainSelector) {
-    if (!LANGUAGES[language]) return;
+  function init() {
+    installLanguageOptions();
+    installVoiceStatus();
+    loadVoices();
 
-    currentLanguage = language;
-
-    const lang = getLanguage();
-
-    document.documentElement.lang = lang.locale;
-    document.documentElement.dir = language === "ur" ? "rtl" : "ltr";
-
-    const selector = document.getElementById("fdVoiceLanguage");
-    if (selector) selector.value = language;
-
-    const mainSelector = document.getElementById("language");
-    if (mainSelector) {
-      const optionExists = [...mainSelector.options]
-        .some(option => option.value === language);
-
-      if (optionExists) {
-        mainSelector.value = language;
-      } else if (updateMainSelector) {
-        const option = document.createElement("option");
-        option.value = language;
-        option.textContent = lang.name;
-        mainSelector.appendChild(option);
-        mainSelector.value = language;
-      }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    const voiceLang = document.getElementById("voiceLang");
-    if (voiceLang) {
-      const speechLocale = lang.locale;
-      const optionExists = [...voiceLang.options]
-        .some(option => option.value === speechLocale);
-
-      if (!optionExists) {
-        const option = document.createElement("option");
-        option.value = speechLocale;
-        option.textContent = lang.name;
-        voiceLang.appendChild(option);
-      }
-
-      voiceLang.value = speechLocale;
-    }
-
-    document.getElementById("fdVoiceGreeting").textContent = lang.greeting;
-    document.getElementById("fdVoiceHelp").textContent = lang.help;
-    document.getElementById("fdListenLabel").textContent = lang.listen;
-    document.getElementById("fdVoiceQuestion").placeholder = lang.placeholder;
-    document.getElementById("fdAskVoice").textContent = lang.ask;
-    document.getElementById("fdReadVoice").textContent = lang.speak;
-    document.getElementById("fdStopVoice").textContent = lang.stop;
-
-    if (recognition) {
-      recognition.lang = lang.locale;
-    }
-
-    const answer = document.getElementById("fdVoiceAnswer");
-    if (answer) answer.textContent = lang.greeting;
-
-    const status = document.getElementById("fdVoiceStatus");
-    if (status) status.textContent = "";
-  }
-
-  function startListening() {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const workspace = document.getElementById("fdVoiceWorkspace");
-    const status = document.getElementById("fdVoiceStatus");
-
-    workspace.hidden = false;
+    bindControls();
+    syncLanguage("te");
 
     if (!SpeechRecognition) {
-      status.textContent = getLanguage().unsupported;
-      return;
+      setStatus(currentLanguage().unsupported, "error");
     }
-
-    if (isListening && recognition) {
-      recognition.stop();
-      return;
-    }
-
-    recognition = new SpeechRecognition();
-    recognition.lang = getLanguage().locale;
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      isListening = true;
-      status.textContent = getLanguage().listening;
-      document.getElementById("fdStartVoice").textContent =
-        "■ " + getLanguage().stop;
-    };
-
-    recognition.onresult = event => {
-      let transcript = "";
-
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
-      }
-
-      document.getElementById("fdVoiceQuestion").value =
-        transcript.trim();
-    };
-
-    recognition.onerror = () => {
-      status.textContent = getLanguage().error;
-    };
-
-    recognition.onend = () => {
-      isListening = false;
-      document.getElementById("fdStartVoice").innerHTML =
-        "🎙 <span>" + getLanguage().listen + "</span>";
-
-      const question =
-        document.getElementById("fdVoiceQuestion").value.trim();
-
-      if (question) answerQuestion();
-    };
-
-    try {
-      recognition.start();
-    } catch (error) {
-      status.textContent = getLanguage().error;
-    }
-  }
-
-  function findIntent(question) {
-    const normalized = question.toLocaleLowerCase();
-
-    for (const [intent, words] of Object.entries(KEYWORDS)) {
-      if (words.some(word => normalized.includes(word.toLocaleLowerCase()))) {
-        return intent;
-      }
-    }
-
-    return "help";
-  }
-
-  function answerQuestion() {
-    const input = document.getElementById("fdVoiceQuestion");
-    const answer = document.getElementById("fdVoiceAnswer");
-    const status = document.getElementById("fdVoiceStatus");
-
-    const question = input.value.trim();
-
-    if (!question) {
-      status.textContent = getLanguage().help;
-      input.focus();
-      return;
-    }
-
-    const intent = findIntent(question);
-    const response = getLanguage().answers[intent];
-
-    answer.textContent = response;
-    status.textContent = "";
-
-    const target = NAVIGATION[intent];
-    if (target) {
-      const section = document.querySelector(target);
-
-      if (section) {
-        section.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      }
-    }
-
-    if (synthesisSupported) {
-      speakText(response);
-    }
-  }
-
-  function speakText(text) {
-    if (!synthesisSupported || !text) return;
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = getLanguage().locale;
-    utterance.rate = 0.9;
-    utterance.pitch = 1;
-
-    const voices = window.speechSynthesis.getVoices();
-
-    const matchingVoice = voices.find(voice =>
-      voice.lang.toLowerCase().startsWith(currentLanguage)
-    );
-
-    if (matchingVoice) utterance.voice = matchingVoice;
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function readAnswer() {
-    const answer = document.getElementById("fdVoiceAnswer");
-    if (answer) speakText(answer.textContent);
-  }
-
-  function stopSpeech() {
-    if (recognition && isListening) {
-      recognition.stop();
-    }
-
-    if (synthesisSupported) {
-      window.speechSynthesis.cancel();
-    }
-
-    const status = document.getElementById("fdVoiceStatus");
-    if (status) status.textContent = "";
-  }
-
-  function initialize() {
-    createInterface();
-
-    const mainSelector = document.getElementById("language");
-
-    if (mainSelector) {
-      mainSelector.addEventListener("change", event => {
-        if (LANGUAGES[event.target.value]) {
-          setLanguage(event.target.value, false);
-        }
-      });
-    }
-
-    // Load the interface in Telugu by default.
-    setLanguage("te", false);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initialize);
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
-    initialize();
+    init();
   }
 })();
-
